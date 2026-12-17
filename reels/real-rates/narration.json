@@ -1,0 +1,53 @@
+{
+ "video": "reels/real-rates/video_9x16.mp4",
+ "music": "reels/real-rates/music_mix.wav",
+ "voice": "tan2_a",
+ "out": "reels/real-rates/final_vo.mp4",
+ "lines": [
+  {
+   "start": 0.2,
+   "max": 2.4,
+   "text": "Real rates just beat 2008."
+  },
+  {
+   "start": 2.8,
+   "max": 2.0,
+   "text": "Highest in twenty years."
+  },
+  {
+   "start": 5.3,
+   "max": 2.8,
+   "text": "Real rate is interest minus inflation."
+  },
+  {
+   "start": 8.3,
+   "max": 2.9,
+   "text": "High real rate means money is tight."
+  },
+  {
+   "start": 11.8,
+   "max": 3.6,
+   "text": "Every time it jumped a point in a year,"
+  },
+  {
+   "start": 15.6,
+   "max": 4.0,
+   "text": "something broke. Twenty thirteen. Twenty twenty-two."
+  },
+  {
+   "start": 20.3,
+   "max": 3.0,
+   "text": "It's a warning light, not a timer."
+  },
+  {
+   "start": 23.5,
+   "max": 2.8,
+   "text": "Right now, the light is on."
+  },
+  {
+   "start": 26.8,
+   "max": 2.4,
+   "text": "Follow for the next setup."
+  }
+ ]
+}

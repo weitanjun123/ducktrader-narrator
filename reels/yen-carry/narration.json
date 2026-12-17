@@ -1,0 +1,53 @@
+{
+ "video": "reels/yen-carry/video_9x16.mp4",
+ "music": "reels/yen-carry/music_mix.wav",
+ "voice": "tan2_a",
+ "out": "reels/yen-carry/final_vo.mp4",
+ "lines": [
+  {
+   "start": 0.2,
+   "max": 2.4,
+   "text": "Japan is about to step in."
+  },
+  {
+   "start": 2.8,
+   "max": 2.5,
+   "text": "Should you short the dollar?"
+  },
+  {
+   "start": 5.8,
+   "max": 3.0,
+   "text": "Big money borrows yen and buys dollars,"
+  },
+  {
+   "start": 9.0,
+   "max": 3.3,
+   "text": "keeping a two point six percent gap."
+  },
+  {
+   "start": 12.8,
+   "max": 3.2,
+   "text": "In July, Japan sold dollars near one sixty-four."
+  },
+  {
+   "start": 16.2,
+   "max": 3.0,
+   "text": "Five months later, it's all back."
+  },
+  {
+   "start": 19.8,
+   "max": 3.0,
+   "text": "Short dollar yen only. Stop above one sixty-four."
+  },
+  {
+   "start": 23.0,
+   "max": 2.8,
+   "text": "Grab the drop. Don't hold for months."
+  },
+  {
+   "start": 26.3,
+   "max": 2.4,
+   "text": "Follow for the next setup."
+  }
+ ]
+}

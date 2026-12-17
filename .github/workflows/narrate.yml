@@ -1,0 +1,56 @@
+name: Narrate Reel
+
+# Manual start only. Strangers cannot trigger this; forks never get the secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      configs:
+        description: "narration.json paths, space-separated"
+        required: true
+        default: "reels/yen-carry/narration.json reels/real-rates/narration.json"
+
+permissions:
+  contents: write
+
+jobs:
+  narrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-omnivoice-v1
+      - name: Install OmniVoice (CPU)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet omnivoice soundfile resemblyzer
+      - name: Rebuild Tan's voice clip from secrets (never committed)
+        env:
+          V1: ${{ secrets.VOICE_TAN2_A_PART1 }}
+          V2: ${{ secrets.VOICE_TAN2_A_PART2 }}
+          VT: ${{ secrets.VOICE_TAN2_A_TEXT }}
+        run: |
+          mkdir -p reels/voice
+          printf '%s%s' "$V1" "$V2" | base64 -d > /tmp/tan2_a.opus
+          ffmpeg -v error -y -i /tmp/tan2_a.opus -ar 24000 -ac 1 reels/voice/tan2_a.wav
+          printf '%s' "$VT" > reels/voice/tan2_a.txt
+          echo "voice clip: $(stat -c %s reels/voice/tan2_a.wav) bytes"
+      - name: Generate voice-over and mux
+        run: |
+          for c in ${{ inputs.configs }}; do python scripts/narrate.py "$c"; done
+      - name: Remove voice clip
+        if: always()
+        run: rm -rf reels/voice vo_work
+      - name: Save finished Reels
+        run: |
+          git config user.name "ducktrader-narrator"
+          git config user.email "actions@users.noreply.github.com"
+          git add reels/*/final_vo.mp4
+          git commit -m "Narrated Reels [skip ci]" || true
+          git pull --rebase origin main && git push
