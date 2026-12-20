@@ -6,8 +6,8 @@
  "lines": [
   {
    "start": 0.2,
-   "max": 2.5,
-   "text": "QQQ just broke its downtrend line."
+   "max": 2.4,
+   "text": "QQQ just broke its downtrend."
   },
   {
    "start": 3.0,
@@ -16,18 +16,18 @@
   },
   {
    "start": 5.7,
-   "max": 4.4,
-   "text": "Draw it on candle bodies, and buy only on a daily close above."
+   "max": 4.3,
+   "text": "Close above the line, then buy the next open."
   },
   {
    "start": 10.7,
-   "max": 4.4,
-   "text": "Sixty breakouts since 1999. Sixty-eight percent hit the target."
+   "max": 4.3,
+   "text": "Sixty breakouts since 1999. Sixty-eight percent hit."
   },
   {
    "start": 15.7,
-   "max": 4.4,
-   "text": "Hold five days? Seventy-seven percent. Check day is December twenty-fourth."
+   "max": 4.3,
+   "text": "Hold five days? Seventy-seven percent."
   },
   {
    "start": 20.7,
@@ -35,9 +35,9 @@
    "text": "Best hold, about six months. Typical run, fifteen percent."
   },
   {
-   "start": 26.2,
-   "max": 3.3,
-   "text": "My call: buy the Mag 7. Follow for the next setup."
+   "start": 26.1,
+   "max": 3.2,
+   "text": "My call: Mag 7. Follow for more."
   }
  ]
 }
