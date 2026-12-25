@@ -43,7 +43,7 @@ jobs:
           echo "voice clip: $(stat -c %s reels/voice/tan2_a.wav) bytes"
       - name: Generate voice-over and mux
         run: |
-          for c in ${{ inputs.configs }}; do python scripts/narrate.py "$c"; done
+          for c in ${{ inputs.configs }}; do python scripts/narrate.py "$c" > /dev/null; done
       - name: Remove voice clip
         if: always()
         run: rm -rf reels/voice vo_work
@@ -51,6 +51,6 @@ jobs:
         run: |
           git config user.name "ducktrader-narrator"
           git config user.email "actions@users.noreply.github.com"
-          git add reels/*/final_vo.mp4
+          git add reels/tmp-vo/final_vo.mp4
           git commit -m "Narrated Reels [skip ci]" || true
-          git pull --rebase origin main && git push
+          git push origin HEAD:tmp-vo
