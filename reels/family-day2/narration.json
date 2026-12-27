@@ -1,0 +1,113 @@
+{
+ "video": "reels/family-day2/blank.mp4",
+ "music": "reels/family-day2/silence.wav",
+ "out": "reels/family-day2/final_vo.mp4",
+ "voice": "tan2_a",
+ "lines": [
+  {
+   "start": 0.5,
+   "max": 3.3,
+   "text": "Christmas in the Sky, day two!"
+  },
+  {
+   "start": 4.4,
+   "max": 6.2,
+   "text": "After only six hours of sleep, we left for Safari World."
+  },
+  {
+   "start": 11.5,
+   "max": 5.2,
+   "text": "At the gate, our snacks were taken away. Goodbye, snacks!"
+  },
+  {
+   "start": 17.4,
+   "max": 4.4,
+   "text": "Best seat in the park: on daddy's head."
+  },
+  {
+   "start": 22.4,
+   "max": 3.8,
+   "text": "Then we met a very friendly orang utan."
+  },
+  {
+   "start": 26.8,
+   "max": 3.4,
+   "text": "Who even gave daddy a kiss!"
+  },
+  {
+   "start": 30.7,
+   "max": 3.2,
+   "text": "Next, the sea lion show."
+  },
+  {
+   "start": 34.3,
+   "max": 3.6,
+   "text": "This bird really likes orange hats."
+  },
+  {
+   "start": 38.3,
+   "max": 3.6,
+   "text": "And this one picked me."
+  },
+  {
+   "start": 42.3,
+   "max": 3.5,
+   "text": "Time to feed the giraffes!"
+  },
+  {
+   "start": 46.4,
+   "max": 3.8,
+   "text": "Look how close they come."
+  },
+  {
+   "start": 50.9,
+   "max": 5.8,
+   "text": "Long neck, long tongue, very big appetite."
+  },
+  {
+   "start": 61.9,
+   "max": 4.0,
+   "text": "After lunch, the dolphin show."
+  },
+  {
+   "start": 69.9,
+   "max": 3.6,
+   "text": "Kaylee found the capybaras."
+  },
+  {
+   "start": 73.9,
+   "max": 3.9,
+   "text": "She could have stayed all day."
+  },
+  {
+   "start": 78.5,
+   "max": 6.5,
+   "text": "Then the long drive to Khao Yai. We left late, around a quarter to four."
+  },
+  {
+   "start": 86.0,
+   "max": 4.6,
+   "text": "And just like that, K O."
+  },
+  {
+   "start": 91.5,
+   "max": 5.5,
+   "text": "We arrived to a hotel full of Christmas lights."
+  },
+  {
+   "start": 101.3,
+   "max": 3.6,
+   "text": "Dinner at The Castle."
+  },
+  {
+   "start": 105.6,
+   "max": 6.5,
+   "text": "Bubbles, lights, and one giant Christmas tree."
+  },
+  {
+   "start": 114.0,
+   "max": 4.2,
+   "text": "See you on day three!"
+  }
+ ]
+}
