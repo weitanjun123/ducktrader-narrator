@@ -1,0 +1,108 @@
+{
+ "video": "reels/family-day3/blank.mp4",
+ "music": "reels/family-day3/silence.wav",
+ "out": "reels/family-day3/final_vo.mp4",
+ "voice": "tan2_a",
+ "lines": [
+  {
+   "start": 4.4,
+   "max": 5.0,
+   "text": "Day three. Today, we feed everybody."
+  },
+  {
+   "start": 10.4,
+   "max": 4.3,
+   "text": "First customers: very hungry piglets."
+  },
+  {
+   "start": 15.4,
+   "max": 3.7,
+   "text": "Next table, the deer."
+  },
+  {
+   "start": 19.8,
+   "max": 3.4,
+   "text": "The orang utans were waiting too."
+  },
+  {
+   "start": 23.7,
+   "max": 2.8,
+   "text": "This little fox has very big ears."
+  },
+  {
+   "start": 27.1,
+   "max": 4.2,
+   "text": "Then, the tallest customer."
+  },
+  {
+   "start": 32.1,
+   "max": 4.2,
+   "text": "Hold tight. That tongue is long!"
+  },
+  {
+   "start": 37.1,
+   "max": 3.8,
+   "text": "Kaylee served the rabbits."
+  },
+  {
+   "start": 41.5,
+   "max": 3.4,
+   "text": "Carrot delivery, door to door."
+  },
+  {
+   "start": 45.6,
+   "max": 3.1,
+   "text": "Zoo shift, complete."
+  },
+  {
+   "start": 49.5,
+   "max": 4.5,
+   "text": "Now it's our turn to eat."
+  },
+  {
+   "start": 56.0,
+   "max": 4.6,
+   "text": "Afternoon: a little bit of Italy, in Thailand."
+  },
+  {
+   "start": 69.9,
+   "max": 3.2,
+   "text": "Just strolling, no rush."
+  },
+  {
+   "start": 73.7,
+   "max": 3.8,
+   "text": "More animals to feed. Of course."
+  },
+  {
+   "start": 82.4,
+   "max": 4.4,
+   "text": "Goodbye, Primo Piazza."
+  },
+  {
+   "start": 87.7,
+   "max": 4.0,
+   "text": "Dinner at Mor Khao Mor Gaeng, Khao Yai."
+  },
+  {
+   "start": 92.2,
+   "max": 4.3,
+   "text": "Then Midwinter Market, with a very big heart."
+  },
+  {
+   "start": 97.6,
+   "max": 5.0,
+   "text": "Slowly... slowly... don't burn it."
+  },
+  {
+   "start": 104.3,
+   "max": 6.0,
+   "text": "Score today: animals fed, many. Humans fed, also many."
+  },
+  {
+   "start": 111.3,
+   "max": 3.8,
+   "text": "See you on day four!"
+  }
+ ]
+}
