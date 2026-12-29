@@ -12,8 +12,9 @@ cfg = json.loads(Path(sys.argv[1]).read_text())
 work = Path("vo_work"); work.mkdir(exist_ok=True)
 model = ChatterboxTTS.from_pretrained(device="cpu")
 lines, SR = cfg["lines"], 48000
-total = max(l["start"] + l["max"] for l in lines) + 0.1
-track = np.zeros(int(total * SR), dtype=np.float32)
+auto = "start" not in lines[0]  # no start times: place lines one after another, "gap" seconds apart
+track = np.zeros(int(60 * SR), dtype=np.float32)
+cursor, timing = 0.1, []
 for i, ln in enumerate(lines):
     torch.manual_seed(7 + i)
     ex, cw = MOODS[ln["mood"]]
@@ -29,14 +30,23 @@ for i, ln in enumerate(lines):
     a, _ = sf.read(out, dtype="float32")
     flag = "  TOO LONG" if len(a) / SR > ln["max"] + 0.15 else ""
     print(f"line {i} [{ln['mood']}]: {len(a)/SR:.2f}s (max {ln['max']}s, tempo {tempo:.2f}){flag} {ln['text']}", flush=True)
-    s = int(ln["start"] * SR)
+    st = cursor if auto else ln["start"]
+    timing.append([round(st, 2), round(st + len(a) / SR, 2)])
+    cursor = st + len(a) / SR + float(cfg.get("gap", 0.3))
+    s = int(st * SR)
     track[s:s + len(a)] += a[: len(track) - s]
+track = track[: int((max(e for _, e in timing) + 0.2) * SR)]
 sf.write(work / "vo.wav", track, SR)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", cfg["music"], "-i", str(work / "vo.wav"), "-filter_complex",
-    "[1:a]aformat=channel_layouts=stereo,volume=1.6,asplit=2[vo][sc];[0:a]aformat=channel_layouts=stereo,volume=0.55[m];"
-    "[m][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[duck];"
-    "[duck][vo]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1:LRA=11[out]",
-    "-map", "[out]", "-ar", str(SR), "-c:a", "aac", "-b:a", "192k", cfg["out"]], check=True)
+if "timing" in cfg:
+    Path(cfg["timing"]).write_text(json.dumps(timing))
+if "music" in cfg:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", cfg["music"], "-i", str(work / "vo.wav"), "-filter_complex",
+        "[1:a]aformat=channel_layouts=stereo,volume=1.6,asplit=2[vo][sc];[0:a]aformat=channel_layouts=stereo,volume=0.55[m];"
+        "[m][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[duck];"
+        "[duck][vo]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1:LRA=11[out]",
+        "-map", "[out]", "-ar", str(SR), "-c:a", "aac", "-b:a", "192k", cfg["out"]], check=True)
+else:  # voice only, mixed with music elsewhere
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(work / "vo.wav"), "-c:a", "aac", "-b:a", "192k", cfg["out"]], check=True)
 # read the voice back so wrong words show up in the log
 from faster_whisper import WhisperModel
 segs, _ = WhisperModel("base.en", compute_type="int8").transcribe(str(work / "vo.wav"))
