@@ -1,146 +1,102 @@
-"""Voice-over for a Reel with OmniVoice (the engine behind VoiceStudio), cloned from Tan's own voice.
+"""Voice-over for a Reel with Chatterbox (Resemble AI, MIT licence), default voice, 3 moods.
 
     python scripts/narrate.py reels/<film>/narration.json
 
-narration.json: video (silent render), music (music+sfx mix),
-voice: which of Tan's reference clips to use (in reels/voice/, each with an exact .txt transcript):
-    "tan2_a"   -> Reels (DEFAULT: first half of Tan's 25 Nov re-recording; he confirmed it on 26 Nov over tan2_b, tan2_ab and original)
-    "tan2_b"   -> second half of the same 25 Nov recording
-    "tan2_ab"  -> both halves merged (25 s; slower, not preferred)
-    "original" -> Tan's first clip (Nov 2026; had a mismatched transcript, sounded off)
-    "hype"    -> Reels (test alternative)
-    "explain" -> carousels / slower walkthroughs
-    "punchy"  -> end cards / short lines
-  (or voice_ref: a path to any other reference clip),
-speed (optional, default 1.0, keep 1.0-1.1), out,
-lines: [{start: seconds, max: seconds the line may last, text, voice (optional, per-line override)}]
-Each line is generated with a duration cap so it fits its scene, placed on the timeline,
-the music is ducked under the voice, the whole mix is normalised to -14 LUFS and muxed.
+Since 30 Dec 2026 this replaces Tan's OmniVoice clone (old engine kept in narrate_omnivoice.py;
+set "engine": "omnivoice" in a narration.json to use it).
+
+narration.json: video (silent render), music (music+sfx mix), out,
+mood (optional default for every line: calm | normal | hype | auto; default auto),
+lines: [{start: seconds, max: seconds the line may last, text, mood (optional per-line override)}]
+
+Moods (Chatterbox exaggeration, cfg_weight):
+    calm   (0.3, 0.5)  explaining how something works, risks, warnings
+    normal (0.5, 0.5)  everything else
+    hype   (0.8, 0.3)  the hook, big numbers, the payoff, the follow CTA
+auto picks per line: first line + last line + lines with numbers/!/? hooks -> hype,
+explainer/risk words -> calm, the rest -> normal.
+Lines are placed on the timeline; a line too long for its slot is sped up (max 1.15x),
+the music is ducked under the voice, the mix is normalised to -14 LUFS and muxed.
 """
 import functools
-import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-import torch
-from omnivoice import OmniVoice
 
-try:
-    from omnivoice import VoiceClonePrompt
-except ImportError:
-    VoiceClonePrompt = None
-
-print = functools.partial(print, flush=True)  # live progress in the Actions log
+print = functools.partial(print, flush=True)
 SR = 48000
-VOICE_DIR = Path("reels/voice")
-PROMPT_DIR = VOICE_DIR / "prompts"
+MOODS = {"calm": (0.3, 0.5), "normal": (0.5, 0.5), "hype": (0.8, 0.3)}
+CALM_WORDS = re.compile(r"\b(because|how|means|risk|risky|careful|warning|stop|loss|lose|borrow|"
+                        r"explain|works|why|slowly|remember|note|rule|never|don't)\b", re.I)
+HYPE_WORDS = re.compile(r"(\$|%|!|\bbig\b|\bhuge\b|\bfollow\b|\bmillion\b|\bthousand\b|\bdouble|\bsecret\b)", re.I)
+
+
+def auto_mood(i, n, text):
+    if i == 0 or i == n - 1:
+        return "hype"
+    if HYPE_WORDS.search(text) or text.strip().endswith("?"):
+        return "hype"
+    if CALM_WORDS.search(text):
+        return "calm"
+    return "normal"
 
 
 def main(cfg_path):
     cfg = json.loads(Path(cfg_path).read_text())
+    if cfg.get("engine") == "omnivoice":
+        subprocess.run([sys.executable, "scripts/narrate_omnivoice.py", cfg_path], check=True)
+        return
+    import torch
+    import torchaudio as ta
+    from chatterbox.tts import ChatterboxTTS
+
     work = Path("vo_work"); work.mkdir(exist_ok=True)
-    model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cpu", dtype=torch.float32)
+    model = ChatterboxTTS.from_pretrained(device="cpu")
+    vsr = model.sr
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                          "-of", "csv=p=0", cfg["video"]]).decode().strip())
     track = np.zeros(int(dur * SR) + SR, dtype=np.float32)
-    prompts = {}
+    default_mood = cfg.get("mood", "auto")
+    SLACK = float(cfg.get("slack", 0.35))
+    lines = cfg["lines"]
 
-    def get_prompt(voice):
-        if voice in prompts:
-            return prompts[voice]
-        ref = Path(voice) if voice.endswith((".wav", ".mp3", ".m4a")) else VOICE_DIR / f"{voice}.wav"
-        ref_txt_file = ref.with_suffix(".txt")
-        ref_text = ref_txt_file.read_text().strip() if ref_txt_file.exists() else None
-        cache = PROMPT_DIR / f"{ref.stem}.pt"
-        prompt = None
-        # reuse the saved voice prompt if it was built from this exact clip + transcript
-        stamp = cache.with_suffix(".src")
-        sig = hashlib.sha256(ref.read_bytes() + (ref_text or "").encode()).hexdigest()
-        if cache.exists() and stamp.exists() and stamp.read_text() == sig and VoiceClonePrompt is not None:
-            try:
-                prompt = VoiceClonePrompt.load(str(cache))
-                print(f"voice '{voice}': loaded saved prompt {cache}")
-            except Exception as e:  # format changed between omnivoice versions: rebuild
-                print(f"voice '{voice}': saved prompt unusable ({e}), rebuilding")
-        if prompt is None:
-            if ref_text is None:  # no transcript yet: transcribe once, keep it for next time
-                model.load_asr_model()
-            prompt = model.create_voice_clone_prompt(ref_audio=str(ref), ref_text=ref_text)
-            got = getattr(prompt, "ref_text", None)
-            if got and not ref_txt_file.exists():
-                ref_txt_file.write_text(got)
-                print("reference transcript:", got)
-            try:
-                PROMPT_DIR.mkdir(parents=True, exist_ok=True)
-                prompt.save(str(cache))
-                stamp.write_text(sig)
-                print(f"voice '{voice}': built from {ref}, saved prompt {cache}")
-            except Exception as e:
-                print(f"voice '{voice}': built from {ref} (could not save prompt: {e})")
-        prompts[voice] = prompt
-        return prompt
+    def gen(text, mood, seed):
+        torch.manual_seed(seed)
+        ex, cw = MOODS[mood]
+        return model.generate(text, exaggeration=ex, cfg_weight=cw)
 
-    default_voice = cfg.get("voice") or cfg.get("voice_ref") or "tan2_a"
-    speed = float(cfg.get("speed", 1.0))
-
-    def gen(text, voice, seed=7, **kw):
-        if "duration" not in kw and speed != 1.0:
-            kw["speed"] = speed
-        a = model.generate(text=text, voice_clone_prompt=get_prompt(voice), language="en", seed=seed, **kw)[0]
-        a = a.detach().cpu().numpy() if hasattr(a, "detach") else np.asarray(a)
-        return a.squeeze().astype(np.float32)
-
-    # speaker-similarity scoring (picks the take that sounds most like Tan's reference clip)
-    try:
-        from resemblyzer import VoiceEncoder, preprocess_wav
-        enc = VoiceEncoder("cpu")
-        ref_emb = {}
-
-        def similarity(audio, voice):
-            if voice not in ref_emb:
-                ref = Path(voice) if voice.endswith((".wav", ".mp3", ".m4a")) else VOICE_DIR / f"{voice}.wav"
-                ref_emb[voice] = enc.embed_utterance(preprocess_wav(str(ref)))
-            e = enc.embed_utterance(preprocess_wav(audio, source_sr=24000))
-            return float(np.dot(e, ref_emb[voice]))
-    except Exception as e:  # scoring is optional
-        print("speaker scoring off:", e)
-
-        def similarity(audio, voice):
-            return 0.0
-
-    TAKES = int(cfg.get("takes", 1))   # 3 takes x 7 lines overran the 150-min CPU limit (2 Dec 2026)
-    SLACK = float(cfg.get("slack", 0.35))   # a natural take may run this many seconds past "max"
-
-    for i, ln in enumerate(cfg["lines"]):
-        voice = ln.get("voice", default_voice)
-        # Natural speed first: several takes, keep the most Tan-like one that fits (no squeezing)
-        takes = []
-        for seed in (7, 11, 23, 42, 99)[:TAKES]:
-            a = gen(ln["text"], voice, seed=seed)
-            takes.append((len(a) / 24000 <= ln["max"] + SLACK, similarity(a, voice), a))
-        fits = [t for t in takes if t[0]]
-        if fits:
-            audio = max(fits, key=lambda t: t[1])[2]
-        else:  # every natural take is too long: fit it, but never squeeze below 85% of natural length
-            short = min(takes, key=lambda t: len(t[2]))[2]
-            target = max(ln["max"] + SLACK, 0.85 * len(short) / 24000)
-            audio = gen(ln["text"], voice, duration=target)
-            print(f"  line {i}: no natural take fit {ln['max']}s; fitted to {target:.2f}s (shorten this line's text next time)")
-        print(f"  line {i}: similarity of takes {[round(t[1], 3) for t in takes]}")
-        p = work / f"line{i}.wav"
-        sf.write(p, audio, 24000)
+    for i, ln in enumerate(lines):
+        mood = ln.get("mood", default_mood)
+        if mood not in MOODS:
+            mood = auto_mood(i, len(lines), ln["text"])
+        limit = ln["max"] + SLACK
+        best = None
+        for seed in (7, 11):  # second take only if the first runs long
+            w = gen(ln["text"], mood, seed)
+            if best is None or w.shape[-1] < best.shape[-1]:
+                best = w
+            if w.shape[-1] / vsr <= limit:
+                break
+        raw = work / f"line{i}_raw.wav"
+        ta.save(str(raw), best, vsr)
+        natural = best.shape[-1] / vsr
+        tempo = min(1.15, natural / limit) if natural > limit else 1.0
         up = work / f"line{i}_48k.wav"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(p), "-ar", str(SR), "-ac", "1", str(up)], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"atempo={tempo:.3f}",
+                        "-ar", str(SR), "-ac", "1", str(up)], check=True)
         a, _ = sf.read(up, dtype="float32")
         s = int(ln["start"] * SR)
         track[s:s + len(a)] += a[: len(track) - s]
-        print(f"line {i}: {len(a)/SR:.2f}s (max {ln['max']}s) {ln['text']}")
+        note = f" sped x{tempo:.2f}" if tempo > 1 else ""
+        if natural / tempo > limit + 0.05:
+            note += " (still long: shorten this line next time)"
+        print(f"line {i} [{mood}]: {len(a)/SR:.2f}s (max {ln['max']}s){note} {ln['text']}")
     sf.write(work / "vo.wav", track[: int(dur * SR)], SR)
-    # music ducks under the voice (sidechain), then master to -14 LUFS
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-i", cfg["music"], "-i", str(work / "vo.wav"),
         "-filter_complex",
