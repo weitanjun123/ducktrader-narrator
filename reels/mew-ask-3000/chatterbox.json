@@ -25,13 +25,13 @@
   },
   {
    "max": 4.5,
-   "mood": "hype",
-   "text": "Three thousand buys a hundred and twelve of them!"
+   "mood": "normal",
+   "text": "Today, that same money gets you over one hundred of them!"
   },
   {
    "max": 4.5,
-   "mood": "normal",
-   "text": "Send this to your friend who pre-orders everything."
+   "mood": "calm",
+   "text": "Send this to the friend who pre-orders everything."
   }
  ]
 }
