@@ -15,7 +15,8 @@ Moods (Chatterbox exaggeration, cfg_weight):
     hype   (0.8, 0.3)  the hook, big numbers, the payoff, the follow CTA
 auto picks per line: first line + last line + lines with numbers/!/? hooks -> hype,
 explainer/risk words -> calm, the rest -> normal.
-Lines are placed on the timeline; a line too long for its slot is sped up (max 1.15x),
+speed (optional, default 1.15): every line is played this much faster (pitch kept);
+a line still too long for its slot is sped up up to speed + 0.15. Lines are placed on the timeline,
 the music is ducked under the voice, the mix is normalised to -14 LUFS and muxed.
 """
 import functools
@@ -63,6 +64,7 @@ def main(cfg_path):
     track = np.zeros(int(dur * SR) + SR, dtype=np.float32)
     default_mood = cfg.get("mood", "auto")
     SLACK = float(cfg.get("slack", 0.35))
+    SPEED = float(cfg.get("speed", 1.15))  # Tan 30 Dec 2026: natural pace too slow; atempo keeps the pitch
     lines = cfg["lines"]
 
     def gen(text, mood, seed):
@@ -85,14 +87,14 @@ def main(cfg_path):
         raw = work / f"line{i}_raw.wav"
         ta.save(str(raw), best, vsr)
         natural = best.shape[-1] / vsr
-        tempo = min(1.15, natural / limit) if natural > limit else 1.0
+        tempo = max(SPEED, min(SPEED + 0.15, natural / limit))
         up = work / f"line{i}_48k.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"atempo={tempo:.3f}",
                         "-ar", str(SR), "-ac", "1", str(up)], check=True)
         a, _ = sf.read(up, dtype="float32")
         s = int(ln["start"] * SR)
         track[s:s + len(a)] += a[: len(track) - s]
-        note = f" sped x{tempo:.2f}" if tempo > 1 else ""
+        note = f" x{tempo:.2f}"
         if natural / tempo > limit + 0.05:
             note += " (still long: shorten this line next time)"
         print(f"line {i} [{mood}]: {len(a)/SR:.2f}s (max {ln['max']}s){note} {ln['text']}")
