@@ -1,0 +1,10 @@
+{"video": "reels/stop-2027/video_9x16.mp4", "music": "reels/stop-2027/music_mix.wav", "voice": "tan2_a",
+ "out": "reels/stop-2027/final_vo.mp4",
+ "lines": [
+  {"start": 0.2, "max": 2.7, "text": "Three things I stop doing in twenty twenty seven."},
+  {"start": 3.3, "max": 5.4, "text": "One. Chasing green candles. By the time I buy, the move is almost over."},
+  {"start": 9.3, "max": 5.4, "text": "Two. Moving my stop loss. A small loss becomes a big one."},
+  {"start": 15.3, "max": 5.4, "text": "Three. Buying cards on hype. Everyone is excited, and I pay the top."},
+  {"start": 21.2, "max": 3.6, "text": "Twenty twenty seven, plan first. Which one is you?"},
+  {"start": 25.4, "max": 2.4, "text": "Follow for the next setup."}
+ ]}
