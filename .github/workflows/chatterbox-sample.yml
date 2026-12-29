@@ -1,0 +1,35 @@
+name: Chatterbox voice samples
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Chatterbox (CPU)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet chatterbox-tts
+      - name: Make samples
+        run: |
+          mkdir -p samples
+          python scripts/chatterbox_sample.py
+          for f in samples/*.wav; do ffmpeg -v error -y -i "$f" -c:a aac -b:a 128k "${f%.wav}.m4a"; rm "$f"; done
+          ls -la samples
+      - name: Save samples
+        run: |
+          git config user.name "ducktrader-narrator"
+          git config user.email "actions@users.noreply.github.com"
+          git add samples
+          git commit -m "Chatterbox default voice samples [skip ci]" || true
+          git pull --rebase origin main && git push
