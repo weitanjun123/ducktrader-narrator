@@ -1,0 +1,43 @@
+{
+ "video": "reels/mew-ask-3000/video_9x16.mp4",
+ "music": "reels/mew-ask-3000/music_mix.wav",
+ "voice": "tan2_a",
+ "out": "reels/mew-ask-3000/final_vo.mp4",
+ "lines": [
+  {
+   "start": 0.1,
+   "max": 1.9,
+   "text": "Three thousand dollars. For this card."
+  },
+  {
+   "start": 2.4,
+   "max": 5.3,
+   "text": "That's what sellers asked before launch. Hyped as big money."
+  },
+  {
+   "start": 8.2,
+   "max": 5.6,
+   "text": "Five days after release, it struggled to sell at a hundred."
+  },
+  {
+   "start": 14.2,
+   "max": 3.6,
+   "text": "Then the packs kept opening."
+  },
+  {
+   "start": 18.2,
+   "max": 4.6,
+   "text": "December? About twenty-seven dollars."
+  },
+  {
+   "start": 23.1,
+   "max": 2.3,
+   "text": "Ninety-nine percent below that ask."
+  },
+  {
+   "start": 25.6,
+   "max": 3.8,
+   "text": "Send this to your friend who pre-orders everything."
+  }
+ ]
+}
